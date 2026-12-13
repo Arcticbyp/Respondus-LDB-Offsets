@@ -5,9 +5,8 @@
 
 // ============================================================================
 // Respondus LockDown Browser - Process Blacklist
-// Version: 2.1.6.0.2 
-// Generated: 2026-10-11
-// From Arctic 
+// Current target: 2.1.6.0.3
+// From Arctic
 // ============================================================================
 namespace process_blacklist {
     constexpr wchar_t __SACTSETUP_EXE[] = L"\"%sactsetup.exe";
@@ -473,13 +472,6 @@ namespace process_blacklist {
     constexpr wchar_t ALTDESK_EXE[] = L"altdesk.exe";
     constexpr wchar_t ALTERCAM_EXE[] = L"altercam.exe";
     constexpr wchar_t ALWAYS_ON_TOP_EXE[] = L"always-on-top.exe";
-    constexpr wchar_t AM_EXE[] = L"am.exe";
-    constexpr wchar_t AMDFENDRSR_EXE[] = L"amdfendrsr.exe";
-    constexpr wchar_t AMDINSTALLMANAGER_EXE[] = L"amdinstallmanager.exe";
-    constexpr wchar_t AMDOW_EXE[] = L"amdow.exe";
-    constexpr wchar_t AMDRSSERV_EXE[] = L"amdrsserv.exe";
-    constexpr wchar_t AMDRSSRCEXT_EXE[] = L"amdrssrcext.exe";
-    constexpr wchar_t AMPWATCHDOG_EXE[] = L"ampwatchdog.exe";
     constexpr wchar_t ANALYZER_EXE[] = L"analyzer.exe";
     constexpr wchar_t ANTIGRAVITY_EXE[] = L"antigravity.exe";
     constexpr wchar_t ANTITRACKSVC_EXE[] = L"antitracksvc.exe";
@@ -1267,7 +1259,6 @@ namespace process_blacklist {
     constexpr wchar_t FRAMESHOTS_EXE[] = L"frameshots.exe";
     constexpr wchar_t FRANZ_EXE[] = L"franz.exe";
     constexpr wchar_t FRAPS_EXE[] = L"fraps.exe";
-    constexpr wchar_t FREEBUFF_EXE[] = L"freebuff.exe";
     constexpr wchar_t FREECAM_EXE[] = L"freecam.exe";
     constexpr wchar_t FREECONFERENCECALL_EXE[] = L"freeconferencecall.exe";
     constexpr wchar_t FREEONLINESCREENRECORDER_EXE[] = L"freeonlinescreenrecorder.exe";
