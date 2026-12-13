@@ -1,9 +1,7 @@
 # LockDownBrowser.dll Export Function Map
 
-**Version:** 2.1.6.0.2 (LDB x64)
+**Current target:** 2.1.6.0.3
 **Module:** LockDownBrowser.dll
-**Generated:** 2026-10-11
-**Source:** Ghidra live session + runtime verification (monitor_lockdown.py)
 
 ---
 
@@ -20,6 +18,15 @@ All four functions share:
 
 ---
 
+> **2.1.6.0.3 status:** `LockDownBrowser.dll` did not change in this release. Both installs
+> ship a byte-identical DLL (118,720 bytes, sha256
+> `2a5c1090286f7085ce1d3227ce44479db27520e529bd8f8e35011b0d5a4c9700`), with the same four
+> exports at the same RVAs and the same `.cldb` section (RVA `0x1C000`, VSize `0x18`,
+> flags `0xD0000040`). Every address below therefore still resolves, only the surrounding
+> `LockDownBrowser.exe` changed. The hook-module half of this repo is version-independent
+> between 0.2 and 0.3. The live run confirmed it too: the loaded DLL has a valid PE header
+> and its own section table puts `.cldb` at `0x1C000`.
+
 ## Export Table
 
 | Export | RVA | Ordinal | Purpose |
@@ -32,10 +39,10 @@ All four functions share:
 Mangled names as they appear in the export table:
 
 ```
-?CLDBDoSomeOtherStuff@@YAHPEAH@Z     rva 0x1000  ord 1
-?CLDBDoSomeOtherStuffs@@YAHPEAH@Z    rva 0x10e0  ord 2
-?CLDBDoSomeStuff@@YAHPEAH@Z          rva 0x1110  ord 3
-?CLDBDoYetMoreStuff@@YAHPEAH@Z       rva 0x1330  ord 4
+?CLDBDoSomeOtherStuff@@YAHPEAH@Z rva 0x1000 ord 1
+?CLDBDoSomeOtherStuffs@@YAHPEAH@Z rva 0x10e0 ord 2
+?CLDBDoSomeStuff@@YAHPEAH@Z rva 0x1110 ord 3
+?CLDBDoYetMoreStuff@@YAHPEAH@Z rva 0x1330 ord 4
 ```
 
 ---
@@ -44,23 +51,23 @@ Mangled names as they appear in the export table:
 
 ```
 section name : .cldb
-RVA          : 0x1C000
-VA           : 0x18001C000     (image base 0x180000000)
-virtual size : 0x18  (24)
+RVA : 0x1C000
+VA : 0x18001C000 (image base 0x180000000)
+virtual size : 0x18 (24)
 characteristics : 0xD0000040 = CNT_INITIALIZED_DATA | MEM_SHARED | MEM_READ | MEM_WRITE
 ```
 
-`MEM_SHARED` confirms it is the cross-process flag block the exports are built around. Contents in the shipped file — all three flags set:
+`MEM_SHARED` confirms it is the cross-process flag block the exports are built around. Contents in the shipped file, all three flags set:
 
 ```
-+0x00 : 01 00 00 00 00 00 00 00      -> qword 1
-+0x08 : 01 00 00 00 00 00 00 00      -> qword 1
-+0x10 : 01 00 00 00 00 00 00 00      -> qword 1
++0x00 : 01 00 00 00 00 00 00 00 -> qword 1
++0x08 : 01 00 00 00 00 00 00 00 -> qword 1
++0x10 : 01 00 00 00 00 00 00 00 -> qword 1
 ```
 
 ### Verified x64 Access Sites (32 total)
 
-Resolved by scanning `.text` for RIP-relative operands landing in `[0x18001C000, 0x18001C018)`. RVAs (RVA = VA − 0x180000000):
+Resolved by scanning `.text` for RIP-relative operands landing in `[0x18001C000, 0x18001C018)`. RVAs (RVA = VA - 0x180000000):
 
 | slot | RVAs |
 | :--- | :--- |
@@ -72,18 +79,18 @@ Resolved by scanning `.text` for RIP-relative operands landing in `[0x18001C000,
 
 ---
 
-## CLDBDoSomeOtherStuff (+0x1000) — Main Lockdown Engine
+## CLDBDoSomeOtherStuff (+0x1000), Main Lockdown Engine
 
 **Purpose:** The primary lockdown activation function. Reads the current state, processes condition flags, calls into Windows APIs with action strings, and sets/clears the LOCKDOWN flag based on results.
 
 **Flow:**
 1. Read current LOCKDOWN flag (`0x100A`)
 2. If set: notify handler of current state
-3. Clear LOCKDOWN to 0 (`0x1026`, `0x10AB` — writes)
+3. Clear LOCKDOWN to 0 (`0x1026`, `0x10AB`, writes)
 4. Load argument from caller (EXE)
 5. Test condition flags in sequence against the input (see table below)
 6. Pick action string based on which flag matched
-7. `PUSH 13; CALL [IAT]` — Call Windows API with action string + parameter
+7. `PUSH 13; CALL [IAT]`, Call Windows API with action string + parameter
 8. Set LOCKDOWN from API return value
 9. If result != 0: set output flag `0x80000` in caller's struct
 10. Return 1 if LOCKDOWN ended up set, 0 otherwise
@@ -92,14 +99,14 @@ Resolved by scanning `.text` for RIP-relative operands landing in `[0x18001C000,
 
 ---
 
-## CLDBDoSomeOtherStuffs (+0x10E0) — Status Reporter
+## CLDBDoSomeOtherStuffs (+0x10E0), Status Reporter
 
-**Purpose:** Returns a bitmask indicating which lockdown flags are currently active. Read-only — no side effects on `.cldb`.
+**Purpose:** Returns a bitmask indicating which lockdown flags are currently active. Read-only, no side effects on `.cldb`.
 
 **Flow:**
-1. Test slot 1 (`0x10E7`) — set bit if LOCKDOWN active
-2. Test slot 3 (`0x10F1`) — set bit if EXIT active
-3. Test slot 2 (`0x1100`) — set bit if PROCTORING active
+1. Test slot 1 (`0x10E7`), set bit if LOCKDOWN active
+2. Test slot 3 (`0x10F1`), set bit if EXIT active
+3. Test slot 2 (`0x1100`), set bit if PROCTORING active
 4. Return bitmask in EAX
 
 **Return bitmask:**
@@ -112,13 +119,13 @@ Resolved by scanning `.text` for RIP-relative operands landing in `[0x18001C000,
 
 ---
 
-## CLDBDoSomeStuff (+0x1110) — URL/Navigation Handler
+## CLDBDoSomeStuff (+0x1110), URL/Navigation Handler
 
 **Purpose:** Processes browser navigation events and URL checks. This is the function triggered when the browser navigates to an LMS exam URL (e.g., `processattempt.php`). Contains the full flag clearing sequence and hook installation.
 
 **Flow:**
 1. Load input, run the condition flag test sequence (same as `CLDBDoSomeOtherStuff`)
-2. `PUSH 13; CALL [IAT]` — Process action
+2. `PUSH 13; CALL [IAT]`, Process action
 3. Check PROCTORING slot
 4. **Full flag clearing sequence:** clear LOCKDOWN, PROCTORING and EXIT slots
 5. Install hooks
@@ -127,7 +134,7 @@ Resolved by scanning `.text` for RIP-relative operands landing in `[0x18001C000,
 
 ---
 
-## CLDBDoYetMoreStuff (+0x1330) — EXIT Password Handler
+## CLDBDoYetMoreStuff (+0x1330), EXIT Password Handler
 
 **Purpose:** Handles the EXIT password requirement. Reads the EXIT flag, notifies handlers if set, clears it, then optionally re-sets it based on IAT call results.
 
@@ -136,7 +143,7 @@ Resolved by scanning `.text` for RIP-relative operands landing in `[0x18001C000,
 2. If set: notify handler
 3. Clear EXIT to 0
 4. Load argument, test condition flag
-5. `PUSH 7; CALL [IAT]` — Process exit request
+5. `PUSH 7; CALL [IAT]`, Process exit request
 6. Set EXIT from IAT result
 7. Return 1 if EXIT ended up set, 0 otherwise
 
@@ -168,8 +175,8 @@ All four exports follow the same pattern:
 2. **Call** Windows/system APIs via IAT with action strings
 3. **Write** results back to `.cldb`
 
-The exports can be patched at their entry points (`31 C0 C3` = XOR EAX,EAX; RET) to return 0 without executing any lockdown logic. Alternatively, the RIP-relative `.cldb` writes listed above can be NOPped to prevent specific flags from being written. Bluntest option: `.cldb` is `MEM_SHARED`, so zeroing all 24 bytes at runtime clears all three flags at once — which is exactly what the flag-readers are there to notice.
+The exports can be patched at their entry points (`31 C0 C3` = XOR EAX,EAX; RET) to return 0 without executing any lockdown logic. Alternatively, the RIP-relative `.cldb` writes listed above can be NOPped to prevent specific flags from being written. Bluntest option: `.cldb` is `MEM_SHARED`, so zeroing all 24 bytes at runtime clears all three flags at once, which is exactly what the flag-readers are there to notice.
 
-For **RLDB command handling**, see `rldb_commands.md`. The condition flags tested in these exports map directly to RLDB command types.
+For **RLDB command handling**, see `rldb_commands.md` (its VAs were re-resolved for 2.1.6.0.3). The condition flags tested in these exports map directly to RLDB command types.
 
-> **Note:** the HookDLL's notable behavioural trait in 2.1.6.0.0 is unrelated to `.cldb` — the global `VK_F12` block (`cmp ecx, 0x7b`) is absent from the three keyboard hook procedures at `0x13a0`, `0x162c` and `0x18e0`. See `../README.md`.
+> **Note:** the HookDLL's notable behavioural trait in 2.1.6.0.0 is unrelated to `.cldb`, the global `VK_F12` block (`cmp ecx, 0x7b`) is absent from the three keyboard hook procedures at `0x13a0`, `0x162c` and `0x18e0`. See `../README.md`.
