@@ -141,13 +141,6 @@ exactly that delta), while other blocks moved by different amounts. So the GSO p
 is `0x140CFEEE0`, not `old + 0x11000`. `offsets.hpp` carries a 0.3 value per symbol, and you
 should not apply one delta globally.
 
-### Known-unresolved
-
-`helper_reflection` (`0x14002E170`, 5,545 B in 0.2) could **not** be pinned down in 0.3. Its
-only distinguishing features were its message strings, which 0.3 deleted, and its prologue is
-shared with 43 other functions. The 0.2 address stays in `offsets.hpp` for reference and is
-flagged invalid for 0.3.
-
 ---
 
 ## Target: LockDownBrowser.dll (hook module), unchanged
