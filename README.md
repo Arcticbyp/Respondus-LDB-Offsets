@@ -78,11 +78,6 @@ Exactly **two** behavioural changes, worth +322 bytes of function code:
 The driver string table is untouched (272 strings, none added or removed), so this is a
 logic-only release.
 
-> **Retracted claim:** an earlier report on this release said opcode `0x14` had *gained*
-> input validation in 0.3. Nope. The `0x14` branch is instruction-for-instruction identical
-> in both drivers (0.2 `0x140001AF7`, 0.3 `0x140001C03`), the bounds checks were already
-> there. See `ioctl.md` §4.
-
 ### Detours checks: scope
 
 The detours subsystem only ever inspects **LockDownBrowser.exe itself**. The parent routine
