@@ -151,8 +151,6 @@ ZwQueryVirtualMemory(process, start, MemoryBasicInformation, ...)
 
 If the thread's start address does not resolve to a file-backed image section (no `ImageFileObject` behind the memory region), the thread is running injected or reflected code.
 
-> **Correction (2.1.6.0.3):** an earlier release report claimed the length checks above were *added* in 0.3. They were not. The whole `0x14` branch is instruction-for-instruction identical in 0.2 and 0.3 (`cmp r15d, 0x10` / `jb` / `lea rcx, [rcx*4+0x10]` / `cmp r15, rcx` / `jb`, only register allocation and addresses differ). The validation has been present since at least 2.1.6.0.2; this document was already correct.
-
 A per-thread state cache at `+0xd0` stops the same thread being re-probed. The system information query used for module enumeration is retried: `"ZwQuerySystemInformation() failed after 10 retries | status = 0x%08X"`.
 
 ---
